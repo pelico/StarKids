@@ -160,7 +160,7 @@ export default function KidsHomePage() {
                 >
                   <div className="flex items-center gap-3">
                     <span className="text-xl">
-                      {isDone ? "✅" : task.icon || "�"}
+                      {isDone ? "✅" : task.icon || "🎈"}
                     </span>
                     <span className={isDone ? "text-warm-400 line-through text-sm" : "text-warm-700 text-sm"}>
                       {task.name}
@@ -192,6 +192,11 @@ export default function KidsHomePage() {
       </div>
 
       <div className="grid grid-cols-2 gap-3">
+        <Link href="/kids/games" className="bg-gradient-to-br from-pink-100 to-purple-100 rounded-card shadow-soft p-4 hover:scale-[1.02] transition-transform col-span-2">
+          <div className="text-3xl mb-2">🎮</div>
+          <h3 className="font-kids text-base text-warm-700">游戏乐园</h3>
+          <p className="text-xs text-warm-400 mt-1">答题赚星星，抽盲盒换新装！</p>
+        </Link>
         <Link href="/kids/shop" className="bg-white rounded-card shadow-soft p-4 hover:scale-[1.02] transition-transform">
           <div className="text-3xl mb-2">🛒</div>
           <h3 className="font-kids text-base text-warm-700">积分商城</h3>
