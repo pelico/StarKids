@@ -23,6 +23,7 @@ export type SvgShape = {
   fill?: string
   stroke?: string
   strokeWidth?: number
+  strokeLinecap?: string
   fontSize?: number
   text?: string
   opacity?: number
