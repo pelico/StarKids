@@ -114,6 +114,8 @@ enum PointReason {
   RESET                // 积分重置
   SYSTEM_BONUS         // 系统赠送 (节日/生日)
   PET_OUTFIT           // 购买宠物装扮
+  GAME_REWARD          // 游戏内获得 (答题/闯关奖励)
+  GAME_SHOP            // 游戏内消费 (盲盒/服装)
 }
 
 // ── 宠物种类 ──
@@ -248,6 +250,7 @@ model Family {
   themes      ThemeSkin[]
   pointConfigs PointConfig[]
   petOutfits  PetOutfit[]
+  gameModules GameModule[] @relation("FamilyGameModules")
 
   @@map("families")
 }
@@ -278,14 +281,18 @@ model FamilyMember {
   completions     TaskCompletion[]
   redemptions     RewardRedemption[]
   pointLogs       PointLog[]
-  pet             Pet?
-  achievements    AchievementGrant[]
-  notifications   Notification[]
-  petOutfits      PetOutfitGrant[]
-  comments        Comment[]
-  themeSkins      ThemeSkin[]
-  dailyStats      DailyStats[]
-  weeklyStats     WeeklyStats[]
+  pet              Pet?
+  achievements     AchievementGrant[]
+  notifications    Notification[]
+  petOutfits       PetOutfitGrant[]
+  comments         Comment[]
+  themeSkins       ThemeSkin[]
+  dailyStats       DailyStats[]
+  weeklyStats      WeeklyStats[]
+  gameSessions     PlaySession[]      @relation("GameSessionMember")
+  gameAttempts     Attempt[]          @relation("GameAttemptMember")
+  wardrobeGrants   WardrobeGrant[]    @relation("WardrobeGrantMember")
+  kidOutfitState   KidOutfitState?    @relation("KidOutfitState")
 
   @@unique([familyId, userId])
   @@index([familyId])
@@ -331,7 +338,7 @@ model Task {
   // 审计
   creatorId   String
   createdAt   DateTime              @default(now())
-  updatedAt   DateTime              @updatedAt
+  updatedAt   DateTime @updatedAt
 
   // 关联
   assignees   FamilyMember[] @relation("TaskAssignees")
@@ -820,6 +827,167 @@ model WeeklyStats {
   @@unique([memberId, weekStart])
   @@index([memberId, weekStart])
   @@map("weekly_stats")
+}
+
+// =============================================================================
+//  🎮 游戏平台 (Game Platform)
+// =============================================================================
+
+// ──────────────────────────────────────────────────────────────────────────────
+//  🕹️ 游戏模块 (游戏注册表 — 大厅据此动态渲染, 新游戏 = 加一行)
+// ──────────────────────────────────────────────────────────────────────────────
+model GameModule {
+  id          String   @id                 // 语义ID, 如 "dress-up-quiz"
+  familyId    String?                      // null = 全局游戏 (所有家庭可见)
+  family      Family?  @relation("FamilyGameModules", fields: [familyId], references: [id], onDelete: Cascade)
+
+  name        String                        // "换装小课堂"
+  description String?
+  icon        String?                       // emoji 图标
+  category    String   @default("education") // education / fun / creativity
+
+  // 输入能力声明: ["touch","dpad"] — 大厅按设备过滤 (TV 遥控器适配预埋)
+  input       String   @default("[\"touch\"]") // JSON array
+  minAge      Int      @default(3)
+  maxAge      Int      @default(9)
+  entryPath   String                        // "/kids/games/dress-up-quiz"
+  status      String   @default("ACTIVE")   // ACTIVE / INACTIVE (家长一键下架)
+  sortOrder   Int      @default(0)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  questions   Question[]
+  sessions    PlaySession[]
+  wardrobeItems WardrobeItem[] @relation("WardrobeItems")
+
+  @@index([familyId, status])
+  @@map("game_modules")
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+//  ❓ 题库 (知识点标签化 — 难点诊断与自适应出题的基础)
+// ──────────────────────────────────────────────────────────────────────────────
+model Question {
+  id            String     @id @default(uuid())
+  gameModuleId  String
+  gameModule    GameModule @relation(fields: [gameModuleId], references: [id], onDelete: Cascade)
+
+  knowledgeTag  String                       // 细粒度标签, 如 "math:addition-within-20"
+  difficulty    Int      @default(1)         // 1-5
+
+  // JSON: { "text": "3+2=?", "options": ["4","5","6","7"], "answerIndex": 1,
+  //        "speakText": "三加二等于几", "illustration": "🍎🍎|###" }
+  content       String
+  isActive      Boolean  @default(true)
+
+  createdAt     DateTime @default(now())
+  attempts      Attempt[]
+
+  @@index([gameModuleId, knowledgeTag, difficulty])
+  @@map("game_questions")
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+//  ⏱️ 游玩会话 (心跳累计时长 — 时间管控与兴趣分析的数据源)
+// ──────────────────────────────────────────────────────────────────────────────
+model PlaySession {
+  id              String     @id @default(uuid())
+  gameModuleId    String
+  gameModule      GameModule @relation(fields: [gameModuleId], references: [id], onDelete: Cascade)
+  memberId        String
+  member          FamilyMember @relation("GameSessionMember", fields: [memberId], references: [id], onDelete: Cascade)
+
+  inputMode       String   @default("touch")   // touch / dpad (TV)
+  startedAt       DateTime @default(now())
+  endedAt         DateTime?
+  durationSeconds Int      @default(0)          // 心跳累计
+  starsEarned     Int      @default(0)
+
+  attempts        Attempt[]
+
+  @@index([memberId, startedAt])
+  @@index([gameModuleId])
+  @@map("game_sessions")
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+//  📝 答题埋点 (精细化日志 — 正误/思考耗时/是否用提示)
+// ──────────────────────────────────────────────────────────────────────────────
+model Attempt {
+  id           String       @id @default(uuid())
+  sessionId    String
+  session      PlaySession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  memberId     String
+  member       FamilyMember @relation("GameAttemptMember", fields: [memberId], references: [id], onDelete: Cascade)
+  questionId   String?
+  question     Question?    @relation(fields: [questionId], references: [id], onDelete: SetNull)
+
+  knowledgeTag String                            // 冗余存储, 聚合分析免 join
+  isCorrect    Boolean
+  timeSpentMs  Int          @default(0)
+  usedHint     Boolean      @default(false)
+  answerText   String?                            // 孩子实际选的答案
+
+  createdAt    DateTime     @default(now())
+
+  @@index([memberId, createdAt])
+  @@index([knowledgeTag])
+  @@index([sessionId])
+  @@map("game_attempts")
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+//  👗 换装道具目录 (SVG 数据驱动 — 零外部素材; rarity/price 为盲盒预埋)
+// ──────────────────────────────────────────────────────────────────────────────
+model WardrobeItem {
+  id           String     @id @default(uuid())
+  gameModuleId String
+  gameModule   GameModule @relation("WardrobeItems", fields: [gameModuleId], references: [id], onDelete: Cascade)
+
+  name         String                          // "草莓裙"
+  category     String                          // hair / dress / shoes / accessory
+  rarity       String     @default("common")   // common / rare / epic / legendary
+  price        Int        @default(0)          // 盲盒兑换价 (0 = 初始赠送)
+  svgData      String                          // JSON: SVG 图层定义 (viewBox + 元素)
+  zIndex       Int        @default(10)         // 图层叠放顺序
+  sortOrder    Int        @default(0)
+
+  grants       WardrobeGrant[]
+
+  @@index([gameModuleId])
+  @@map("wardrobe_items")
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+//  👗 换装道具获取记录
+// ──────────────────────────────────────────────────────────────────────────────
+model WardrobeGrant {
+  id          String       @id @default(uuid())
+  itemId      String
+  item        WardrobeItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  memberId    String
+  member      FamilyMember @relation("WardrobeGrantMember", fields: [memberId], references: [id], onDelete: Cascade)
+
+  source      String       @default("default") // default / blindbox / shop
+  pointsSpent Int          @default(0)
+  unlockedAt  DateTime     @default(now())
+
+  @@unique([itemId, memberId])
+  @@map("wardrobe_grants")
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+//  👗 当前穿着状态 (每孩子每游戏一份)
+// ──────────────────────────────────────────────────────────────────────────────
+model KidOutfitState {
+  id          String       @id @default(uuid())
+  memberId    String       @unique
+  member      FamilyMember @relation("KidOutfitState", fields: [memberId], references: [id], onDelete: Cascade)
+  equippedIds String       @default("{}")     // JSON: { "hair": "id", "dress": "id", ... }
+  updatedAt   DateTime     @updatedAt
+
+  @@map("kid_outfit_states")
 }
 
 // =============================================================================
