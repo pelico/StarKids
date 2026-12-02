@@ -11,17 +11,11 @@ FROM base AS builder
 RUN apk add --no-cache libc6-compat python3 make g++
 WORKDIR /app
 
-ARG DATABASE_URL
-ARG AUTH_SECRET
-ENV DATABASE_URL=$DATABASE_URL
-ENV AUTH_SECRET=$AUTH_SECRET
-
+# 保持 schema 的 sqlite provider — 单容器 SQLite 部署 (arm64/amd64)
 COPY package.json package-lock.json* ./
 RUN npm ci
 
 COPY prisma ./prisma
-RUN sed -i 's/provider = "sqlite"/provider = "postgresql"/' prisma/schema.prisma
-COPY docker/prisma.config.ts ./prisma.config.ts
 RUN npx prisma generate
 
 COPY . .
