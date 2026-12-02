@@ -125,15 +125,15 @@ async function main() {
   //  3. 宠物装扮
   // ========================================================================
   const petOutfits = [
-    { name: '小红帽', description: '戴小红帽的小可爱', species: 'CAT', points: 30, isDefault: false },
-    { name: '超人斗篷', description: '穿上变身小超人', species: null, points: 50, isDefault: false },
-    { name: '蝴蝶结', description: '戴个蝴蝶结，美美的', species: 'RABBIT', points: 20, isDefault: false },
-    { name: '飞行员眼镜', description: '戴上眼镜，酷炫飞行', species: 'FOX', points: 40, isDefault: false },
-    { name: '皇冠', description: '戴上皇冠，你是最棒的', species: 'DRAGON', points: 80, isDefault: false },
-    { name: '彩虹围巾', description: '围上彩虹围巾，暖暖的', species: null, points: 35, isDefault: false },
-    { name: '海盗眼罩', description: '呜呜~我是海盗船长', species: 'PENGUIN', points: 45, isDefault: false },
-    { name: '星星发箍', description: '闪闪发光的星星发箍', species: 'UNICORN', points: 60, isDefault: false },
-    { name: '默认领结', description: '天生自带的帅气领结', species: null, points: 0, isDefault: true },
+    { name: '小红帽', description: '戴小红帽的小可爱', image: '/icons/openmoji/1F452.svg', species: 'CAT', points: 30, isDefault: false },
+    { name: '超人斗篷', description: '穿上变身小超人', image: '/icons/openmoji/1F9B8.svg', species: null, points: 50, isDefault: false },
+    { name: '蝴蝶结', description: '戴个蝴蝶结，美美的', image: '/icons/openmoji/1F380.svg', species: 'RABBIT', points: 20, isDefault: false },
+    { name: '飞行员眼镜', description: '戴上眼镜，酷炫飞行', image: '/icons/openmoji/1F576.svg', species: 'FOX', points: 40, isDefault: false },
+    { name: '皇冠', description: '戴上皇冠，你是最棒的', image: '/icons/openmoji/1F451.svg', species: 'DRAGON', points: 80, isDefault: false },
+    { name: '彩虹围巾', description: '围上彩虹围巾，暖暖的', image: '/icons/openmoji/1F9E3.svg', species: null, points: 35, isDefault: false },
+    { name: '海盗眼罩', description: '呜呜~我是海盗船长', image: '/icons/openmoji/1F3F4-200D-2620-FE0F.svg', species: 'PENGUIN', points: 45, isDefault: false },
+    { name: '星星发箍', description: '闪闪发光的星星发箍', image: '/icons/openmoji/1F31F.svg', species: 'UNICORN', points: 60, isDefault: false },
+    { name: '默认领结', description: '天生自带的帅气领结', image: '/icons/openmoji/1F454.svg', species: null, points: 0, isDefault: true },
   ]
 
   await prisma.petOutfit.createMany({
@@ -146,6 +146,56 @@ async function main() {
   console.log(`   任务模板: ${taskTemplates.length} 个`)
   console.log(`   内置成就: ${achievements.length} 个`)
   console.log(`   宠物装扮: ${petOutfits.length} 个`)
+
+  // ── 4. 学习体系: 科目 + 知识点 (幂等: 按 key upsert) ──
+  // grade = 建议起始年龄 (3-9), null = 不限
+  const LEARNING = {
+    subjects: [
+      { key: 'cognition', name: '综合认知', icon: '🧩', sortOrder: 0 },
+      { key: 'math', name: '数学', icon: '🔢', sortOrder: 1 },
+      { key: 'chinese', name: '语文', icon: '📖', sortOrder: 2 },
+      { key: 'english', name: '英语', icon: '🔤', sortOrder: 3 },
+    ],
+    points: [
+      // 认知启蒙 (3-5岁)
+      { key: 'cognition:colors', name: '认识颜色', subject: 'cognition', grade: 3, difficulty: 1, sortOrder: 1 },
+      { key: 'cognition:shapes', name: '认识图形', subject: 'cognition', grade: 3, difficulty: 1, sortOrder: 2 },
+      { key: 'cognition:animals', name: '认识动物', subject: 'cognition', grade: 3, difficulty: 1, sortOrder: 3 },
+      // 数学 (3-9岁)
+      { key: 'math:counting-10', name: '数数 (1-10)', subject: 'math', grade: 3, difficulty: 1, sortOrder: 1 },
+      { key: 'math:counting-100', name: '数数 (1-100)', subject: 'math', grade: 5, difficulty: 2, sortOrder: 2 },
+      { key: 'math:addition-within-20', name: '20以内加法', subject: 'math', grade: 5, difficulty: 2, sortOrder: 3 },
+      { key: 'math:subtraction-within-20', name: '20以内减法', subject: 'math', grade: 5, difficulty: 2, sortOrder: 4 },
+      { key: 'math:addition-within-100', name: '100以内加法', subject: 'math', grade: 7, difficulty: 3, sortOrder: 5 },
+      { key: 'math:subtraction-within-100', name: '100以内减法', subject: 'math', grade: 7, difficulty: 3, sortOrder: 6 },
+      { key: 'math:multiplication-table', name: '乘法口诀', subject: 'math', grade: 7, difficulty: 3, sortOrder: 7 },
+      { key: 'math:division', name: '表内除法', subject: 'math', grade: 8, difficulty: 4, sortOrder: 8 },
+      // 语文 (5-9岁, 预留题位)
+      { key: 'chinese:pinyin', name: '拼音', subject: 'chinese', grade: 5, difficulty: 1, sortOrder: 1 },
+      { key: 'chinese:hanzi', name: '汉字认读', subject: 'chinese', grade: 5, difficulty: 2, sortOrder: 2 },
+      { key: 'chinese:words', name: '词语积累', subject: 'chinese', grade: 6, difficulty: 2, sortOrder: 3 },
+      { key: 'chinese:poems', name: '古诗背诵', subject: 'chinese', grade: 6, difficulty: 3, sortOrder: 4 },
+      // 英语 (4-9岁, 预留题位)
+      { key: 'english:letters', name: '字母认读', subject: 'english', grade: 4, difficulty: 1, sortOrder: 1 },
+      { key: 'english:words', name: '基础单词', subject: 'english', grade: 5, difficulty: 2, sortOrder: 2 },
+      { key: 'english:sentences', name: '简单句型', subject: 'english', grade: 6, difficulty: 3, sortOrder: 3 },
+    ],
+  }
+
+  for (const s of LEARNING.subjects) {
+    await prisma.subject.upsert({ where: { key: s.key }, update: { name: s.name, icon: s.icon, sortOrder: s.sortOrder }, create: s })
+  }
+
+  const subjectByKey = new Map((await prisma.subject.findMany()).map((s) => [s.key, s.id]))
+  for (const p of LEARNING.points) {
+    const { subject, ...data } = p as any
+    await prisma.knowledgePoint.upsert({
+      where: { key: data.key },
+      update: { name: data.name, grade: data.grade, difficulty: data.difficulty, sortOrder: data.sortOrder, subjectId: subjectByKey.get(subject)! },
+      create: { ...data, subjectId: subjectByKey.get(subject)! },
+    })
+  }
+  console.log(`✅ 学习体系: ${LEARNING.subjects.length} 科目 / ${LEARNING.points.length} 个知识点`)
 }
 
 main()

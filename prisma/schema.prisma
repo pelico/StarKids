@@ -293,6 +293,7 @@ model FamilyMember {
   gameAttempts     Attempt[]          @relation("GameAttemptMember")
   wardrobeGrants   WardrobeGrant[]    @relation("WardrobeGrantMember")
   kidOutfitState   KidOutfitState?    @relation("KidOutfitState")
+  masteryStates    MasteryState[]
 
   @@unique([familyId, userId])
   @@index([familyId])
@@ -869,11 +870,15 @@ model GameModule {
 //  ❓ 题库 (知识点标签化 — 难点诊断与自适应出题的基础)
 // ──────────────────────────────────────────────────────────────────────────────
 model Question {
-  id            String     @id @default(uuid())
-  gameModuleId  String
-  gameModule    GameModule @relation(fields: [gameModuleId], references: [id], onDelete: Cascade)
+  id            String      @id @default(uuid())
+  gameModuleId  String?                        // null = 通用题库题 (不绑定单一游戏)
+  gameModule    GameModule? @relation(fields: [gameModuleId], references: [id], onDelete: Cascade)
 
-  knowledgeTag  String                       // 细粒度标签, 如 "math:addition-within-20"
+  // 学习引擎: 题目挂知识点而非游戏, 多游戏共用一套题库
+  kpId          String?
+  knowledgePoint KnowledgePoint? @relation(fields: [kpId], references: [id], onDelete: SetNull)
+
+  knowledgeTag  String                       // 细粒度标签, 如 "math:addition-within-20" (兼容旧数据, = kp.key)
   difficulty    Int      @default(1)         // 1-5
 
   // JSON: { "text": "3+2=?", "options": ["4","5","6","7"], "answerIndex": 1,
@@ -881,11 +886,76 @@ model Question {
   content       String
   isActive      Boolean  @default(true)
 
+  // 家长审核: approved 进题池; 家长自建/导入题默认 pending
+  reviewStatus  String   @default("approved") // approved / pending
+  source        String   @default("seed")     // seed / parent / import
+
   createdAt     DateTime @default(now())
   attempts      Attempt[]
 
   @@index([gameModuleId, knowledgeTag, difficulty])
+  @@index([kpId, isActive, reviewStatus])
   @@map("game_questions")
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+//  📚 学习引擎 — 科目 / 知识点树 / 熟练度档案
+// ──────────────────────────────────────────────────────────────────────────────
+
+model Subject {
+  id        String   @id @default(uuid())
+  key       String   @unique                    // math / chinese / english
+  name      String                              // 数学 / 语文 / 英语
+  icon      String   @default("📘")
+  sortOrder Int      @default(0)
+
+  points    KnowledgePoint[]
+
+  @@map("subjects")
+}
+
+model KnowledgePoint {
+  id        String   @id @default(uuid())
+  subjectId String
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  // 树形结构: parentId null = 顶层 (单元)
+  parentId  String?
+  parent    KnowledgePoint?  @relation("KPTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children  KnowledgePoint[] @relation("KPTree")
+
+  // 稳定标识, 兼容旧 knowledgeTag: "math:counting-10"
+  key       String   @unique
+  name      String                              // "10以内加减法"
+  grade     Int?                                // 建议起始年龄 (3-9), null = 不限
+  difficulty Int     @default(1)
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+
+  questions Question[]
+  mastery   MasteryState[]
+
+  @@map("knowledge_points")
+}
+
+model MasteryState {
+  id               String         @id @default(uuid())
+  memberId         String
+  member           FamilyMember   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  knowledgePointId String
+  knowledgePoint   KnowledgePoint @relation(fields: [knowledgePointId], references: [id], onDelete: Cascade)
+
+  mastery          Float    @default(0)        // 0-100
+  attempts         Int      @default(0)
+  correct          Int      @default(0)
+  avgTimeMs        Float?
+  lastPracticedAt  DateTime?
+  // learning (<40) / consolidating (40-79) / mastered (>=80)
+  status           String   @default("learning")
+
+  @@unique([memberId, knowledgePointId])
+  @@index([memberId, status])
+  @@map("mastery_states")
 }
 
 // ──────────────────────────────────────────────────────────────────────────────

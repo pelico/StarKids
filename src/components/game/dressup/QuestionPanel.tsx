@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { QuizQuestion, AnswerResult } from "@/lib/game/types"
+import { OpenMoji } from "@/components/ui/OpenMoji"
 
 export function QuestionPanel({
   question,
@@ -106,7 +107,7 @@ export function QuestionPanel({
           className="text-2xl active:scale-90 focus-visible:ring-4 focus-visible:ring-purple-300 rounded-full p-1"
           aria-label="朗读题目"
         >
-          🔊
+          <OpenMoji e="🔊" />
         </button>
       </div>
       <div className="h-2 bg-purple-50 rounded-full mt-2 overflow-hidden">
@@ -139,11 +140,17 @@ export function QuestionPanel({
         <div className={`mt-4 rounded-2xl p-4 text-center font-kids text-lg ${result.isCorrect ? "bg-green-50 text-green-600" : "bg-orange-50 text-orange-500"}`}>
           {result.isCorrect ? (
             <>
-              🎉 太棒了！ +{result.starsEarned} ⭐
-              {result.streak >= 3 && <span className="ml-2 text-sm">连对 {result.streak} 题！</span>}
+              {result.starsEarned === 0 && result.mastery?.statusAfter === "mastered" ? (
+                <><OpenMoji e="🌟" /> 太厉害了，这个知识点你已经掌握啦！去挑战新内容赚星星吧</>
+              ) : (
+                <>
+                  <OpenMoji e="🎉" /> 太棒了！ +{result.starsEarned} <OpenMoji e="⭐" />
+                  {result.streak >= 3 && <span className="ml-2 text-sm">连对 {result.streak} 题！</span>}
+                </>
+              )}
             </>
           ) : (
-            <>💪 再想一想，正确答案是「{question.content.options[result.correctIndex]}」</>
+            <><OpenMoji e="💪" /> 再想一想，正确答案是「{question.content.options[result.correctIndex]}」</>
           )}
         </div>
       )}

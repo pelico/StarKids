@@ -179,14 +179,41 @@ type SeedQuestion = {
   illustration?: string
 }
 
+/**
+ * 确定性洗牌: 以题干为随机源 (FNV-1a + mulberry32), 每次播种结果一致。
+ * 防止正确答案位置固定 (原题库 16/25 题答案都在第 2 位, 孩子选两轮就能摸出规律)。
+ */
+function shuffleOptions(q: SeedQuestion): SeedQuestion {
+  let h = 2166136261
+  for (let i = 0; i < q.text.length; i++) {
+    h ^= q.text.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  const rand = () => {
+    h = Math.imul(h ^ (h >>> 15), h | 1)
+    h ^= h + Math.imul(h ^ (h >>> 7), h | 61)
+    return ((h ^ (h >>> 14)) >>> 0) / 4294967296
+  }
+  const idx = q.options.map((_, i) => i)
+  for (let i = idx.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1))
+    ;[idx[i], idx[j]] = [idx[j], idx[i]]
+  }
+  return {
+    ...q,
+    options: idx.map((i) => q.options[i]),
+    answerIndex: idx.indexOf(q.answerIndex),
+  }
+}
+
+// ── 认知 (3-5岁) ──
 const QUESTIONS: SeedQuestion[] = [
-  // ── 认知 (3-5岁) ──
   { knowledgeTag: 'cognition:colors', difficulty: 1, text: '下面哪个是红色呀？', options: ['🍌', '🍎', '🥒', '🔵'], answerIndex: 1, speakText: '下面哪个是红色呀？' },
   { knowledgeTag: 'cognition:colors', difficulty: 1, text: '下面哪个是黄色呀？', options: ['🌻', '🍇', '🐢', '☁️'], answerIndex: 0, speakText: '下面哪个是黄色呀？' },
   { knowledgeTag: 'cognition:colors', difficulty: 1, text: '天空是什么颜色的？', options: ['绿色', '红色', '蓝色', '粉色'], answerIndex: 2, speakText: '天空是什么颜色的？' },
   { knowledgeTag: 'cognition:shapes', difficulty: 1, text: '下面哪个是圆形呀？', options: ['🔺', '🟦', '⚪', '⭐'], answerIndex: 2, speakText: '下面哪个是圆形呀？' },
   { knowledgeTag: 'cognition:shapes', difficulty: 2, text: '下面哪个是三角形呀？', options: ['🔺', '🟢', '🟧', '❤️'], answerIndex: 0, speakText: '下面哪个是三角形呀？' },
-  { knowledgeTag: 'math:counting-10', difficulty: 1, text: '数一数，有几只小鸭子？', options: ['2', '3', '4', '5'], answerIndex: 3, illustration: '🦆🦆🦆🦆', speakText: '数一数，有几只小鸭子？' },
+  { knowledgeTag: 'math:counting-10', difficulty: 1, text: '数一数，有几只小鸭子？', options: ['2', '3', '4', '5'], answerIndex: 2, illustration: '🦆🦆🦆🦆', speakText: '数一数，有几只小鸭子？' },
   { knowledgeTag: 'math:counting-10', difficulty: 2, text: '数一数，有几颗星星？', options: ['4', '5', '6', '7'], answerIndex: 1, illustration: '⭐⭐⭐⭐⭐', speakText: '数一数，有几颗星星？' },
   { knowledgeTag: 'cognition:animals', difficulty: 1, text: '小猫喵喵叫，谁是小猫呀？', options: ['🐶', '🐱', '🐭', '🐰'], answerIndex: 1, speakText: '小猫喵喵叫，谁是小猫呀？' },
   { knowledgeTag: 'cognition:animals', difficulty: 1, text: '哪个动物有长长的鼻子？', options: ['🐘', '🦁', '🐻', '🐼'], answerIndex: 0, speakText: '哪个动物有长长的鼻子？' },
@@ -249,11 +276,19 @@ async function main() {
   console.log(`   ✅ 服装目录: ${WARDROBE_ITEMS.length} 件`)
 
   // ── 3. 题库 ──
-  for (const q of QUESTIONS) {
+  // 题目挂知识点 (key = knowledgeTag, 由 seed.ts 学习体系部分先建好)
+  const kpList = await prisma.knowledgePoint.findMany({ select: { id: true, key: true } })
+  const kpByKey = new Map(kpList.map((k) => [k.key, k.id]))
+
+  for (const raw of QUESTIONS) {
+    const q = shuffleOptions(raw)
     await prisma.question.create({
       data: {
         gameModuleId: GAME_ID,
+        kpId: kpByKey.get(q.knowledgeTag) ?? null,
         knowledgeTag: q.knowledgeTag,
+        reviewStatus: 'approved',
+        source: 'seed',
         difficulty: q.difficulty,
         content: JSON.stringify({
           text: q.text,

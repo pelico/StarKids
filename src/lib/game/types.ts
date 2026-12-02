@@ -57,6 +57,15 @@ export type AnswerResult = {
   starsEarned: number
   /** 连对次数 (用于前端小激励动画) */
   streak: number
+  /** 学习引擎: 该知识点熟练度变化 (接口预埋, Phase 1 起返回) */
+  mastery?: {
+    /** 答题前状态 */
+    statusBefore: "learning" | "consolidating" | "mastered"
+    /** 答题后状态 */
+    statusAfter: "learning" | "consolidating" | "mastered"
+    before: number
+    after: number
+  }
 }
 
 /** 换装道具 */

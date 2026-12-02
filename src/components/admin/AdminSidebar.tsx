@@ -20,6 +20,13 @@ const adminNavItems = [
       { href: "/admin/tasks", label: "任务管理", icon: "📋" },
       { href: "/admin/points", label: "积分规则", icon: "⭐" },
       { href: "/admin/shop", label: "积分商城", icon: "🛒" },
+      { href: "/admin/questions", label: "题库管理", icon: "📚" },
+    ],
+  },
+  {
+    section: "学习",
+    items: [
+      { href: "/admin/learning", label: "学习报告", icon: "🎯" },
     ],
   },
   {

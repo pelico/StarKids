@@ -17,7 +17,8 @@ import { WardrobePanel } from "@/components/game/dressup/WardrobePanel"
 import { QuestionPanel } from "@/components/game/dressup/QuestionPanel"
 import { BlindBoxModal } from "@/components/game/dressup/BlindBoxModal"
 import { useGameSDK } from "@/lib/game/useGameSDK"
-import { getWardrobe, equipOutfit, getQuizQuestions, openBlindBox } from "@/lib/actions/games"
+import { OpenMoji } from "@/components/ui/OpenMoji"
+import { getWardrobe, equipOutfit, getQuizQuestions, openBlindBox, purchaseItem } from "@/lib/actions/games"
 import type { WardrobeItemDTO, EquippedMap, QuizQuestion, BlindBoxResult, AnswerResult } from "@/lib/game/types"
 
 const GAME_ID = "dress-up-quiz"
@@ -71,6 +72,16 @@ export default function DressUpQuizPage() {
       return next
     })
   }, [])
+
+  // 星星直购解锁
+  const handleBuy = useCallback(
+    async (item: WardrobeItemDTO) => {
+      const r = await purchaseItem(item.id)
+      if (r.ok) loadWardrobe()
+      return r
+    },
+    [loadWardrobe],
+  )
 
   // 当前穿着的道具 (供舞台渲染)
   const equippedLayers = Object.entries(equipped)
@@ -145,8 +156,8 @@ export default function DressUpQuizPage() {
         <Link href="/kids/games" className="text-2xl active:scale-90 focus-visible:ring-4 focus-visible:ring-purple-300 rounded-full p-1" aria-label="返回大厅">
           ⬅️
         </Link>
-        <h1 className="font-kids text-2xl text-candy-purple">👗 换装小课堂</h1>
-        <div className="font-bold text-amber-500 bg-amber-50 rounded-full px-3 py-1 text-sm">⭐ {points}</div>
+        <h1 className="font-kids text-2xl text-candy-purple"><OpenMoji e="👗" /> 换装小课堂</h1>
+        <div className="font-bold text-amber-500 bg-amber-50 rounded-full px-3 py-1 text-sm"><OpenMoji e="⭐" /> {points}</div>
       </div>
 
       {screen === "dressup" && (
@@ -157,14 +168,14 @@ export default function DressUpQuizPage() {
           </div>
 
           {/* 衣柜 */}
-          <WardrobePanel items={items} equipped={equipped} onEquip={handleEquip} />
+          <WardrobePanel items={items} equipped={equipped} onEquip={handleEquip} onBuy={handleBuy} />
 
           {/* 开始答题 */}
           <button
             onClick={startQuiz}
             className="w-full py-4 rounded-full bg-gradient-to-r from-pink-400 to-purple-400 text-white font-kids text-xl shadow-lg active:scale-95 focus-visible:ring-4 focus-visible:ring-purple-300"
           >
-            ✏️ 开始答题（{QUESTIONS_PER_ROUND} 题）赢星星
+            <OpenMoji e="✏️" /> 开始答题（{QUESTIONS_PER_ROUND} 题）赢星星
           </button>
         </div>
       )}
@@ -195,14 +206,14 @@ export default function DressUpQuizPage() {
           <div className="font-kids text-2xl text-gray-700">
             答对 {correctCount}/{questions.length} 题
           </div>
-          <div className="font-kids text-xl text-amber-500">本轮赚取 ⭐ {roundStars}</div>
+          <div className="font-kids text-xl text-amber-500">本轮赚取 <OpenMoji e="⭐" /> {roundStars}</div>
 
           <button
             onClick={handleOpenBox}
             disabled={opening}
             className="w-full py-4 rounded-full bg-gradient-to-r from-amber-300 to-orange-400 text-white font-kids text-xl shadow-lg active:scale-95 disabled:opacity-50 focus-visible:ring-4 focus-visible:ring-amber-300"
           >
-            🎁 抽盲盒（10 ⭐/次）
+            <OpenMoji e="🎁" /> 抽盲盒（10 <OpenMoji e="⭐" />/次）
           </button>
 
           <div className="flex gap-3">
@@ -210,13 +221,13 @@ export default function DressUpQuizPage() {
               onClick={() => setScreen("dressup")}
               className="flex-1 py-3 rounded-full bg-purple-100 text-purple-600 font-kids text-lg active:scale-95 focus-visible:ring-4 focus-visible:ring-purple-300"
             >
-              👗 回去打扮
+              <OpenMoji e="👗" /> 回去打扮
             </button>
             <button
               onClick={startQuiz}
               className="flex-1 py-3 rounded-full bg-purple-400 text-white font-kids text-lg active:scale-95 focus-visible:ring-4 focus-visible:ring-purple-300"
             >
-              🔁 再来一轮
+              <OpenMoji e="🔁" /> 再来一轮
             </button>
           </div>
         </div>
