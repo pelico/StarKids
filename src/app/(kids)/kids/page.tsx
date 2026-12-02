@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { PageTransition } from "@/components/ui/PageTransition"
 import { ProfileSkeleton, GridSkeleton } from "@/components/ui/Skeleton"
+import { OpenMoji } from "@/components/ui/OpenMoji"
 
 type KidTask = {
   id: string
@@ -73,7 +74,7 @@ export default function KidsHomePage() {
     return (
       <PageTransition className="p-5 space-y-6">
         <header className="pt-4">
-          <h1 className="font-kids text-3xl text-candy-purple">🌟 加载中...</h1>
+          <h1 className="font-kids text-3xl text-candy-purple"><OpenMoji e="🌟" /> 加载中...</h1>
         </header>
         <ProfileSkeleton />
         <GridSkeleton count={4} />
@@ -85,16 +86,16 @@ export default function KidsHomePage() {
     return (
       <PageTransition className="p-5 space-y-6">
         <header className="pt-4">
-          <h1 className="font-kids text-3xl text-candy-purple">🌟 小朋友乐园</h1>
+          <h1 className="font-kids text-3xl text-candy-purple"><OpenMoji e="🌟" /> 小朋友乐园</h1>
         </header>
         <div className="bg-white rounded-card shadow-soft p-8 text-center space-y-4">
-          <div className="text-5xl">🔑</div>
+          <div className="text-5xl"><OpenMoji e="🔑" /></div>
           <p className="text-warm-500 text-base">{error}</p>
           <a
             href="/register"
             className="inline-block px-6 py-3 bg-candy-green text-white font-bold font-kids rounded-btn hover:brightness-110 transition-all"
           >
-            🚀 去加入家庭
+            <OpenMoji e="🚀" className="align-[-0.15em]" /> 去加入家庭
           </a>
         </div>
       </PageTransition>
@@ -105,30 +106,30 @@ export default function KidsHomePage() {
     <PageTransition className="p-5 space-y-6">
       <header className="pt-4">
         <h1 className="font-kids text-3xl text-candy-purple">
-          🌟 {greeting}{member?.nickname ? `，${member.nickname}` : ""}！
+          <OpenMoji e="🌟" /> {greeting}{member?.nickname ? `，${member.nickname}` : ""}！
         </h1>
         <p className="text-warm-400 text-sm mt-1">
-          🐱 小狐狸说: &ldquo;今天也要加油哦！&rdquo;
+          <OpenMoji e="🐱" /> 小狐狸说: &ldquo;今天也要加油哦！&rdquo;
         </p>
       </header>
 
       <div className="bg-white rounded-card shadow-soft p-5 space-y-4">
         <div className="text-center">
-          <p className="text-warm-400 text-sm">💫 当前积分</p>
-          <p className="font-kids text-5xl text-brand-500">{member?.currentPoints || 0} ⭐</p>
+          <p className="text-warm-400 text-sm"><OpenMoji e="💫" /> 当前积分</p>
+          <p className="font-kids text-5xl text-brand-500">{member?.currentPoints || 0} <OpenMoji e="⭐" /></p>
         </div>
 
         <div className="flex gap-3 justify-center">
           {[
-            { label: "今日任务", value: `${completedCount}/${tasks.length}`, sub: "个" },
-            { label: "连续天数", value: `🔥${member?.streak || 0}`, sub: "天" },
-            { label: "进度", value: `${progress}`, sub: "%" },
+            { label: "今日任务", value: `${completedCount}/${tasks.length}`, icon: "📋" },
+            { label: "连续天数", value: String(member?.streak || 0), icon: "🔥" },
+            { label: "进度", value: `${progress}%`, icon: "🎯" },
           ].map((stat) => (
             <div
               key={stat.label}
               className="flex-1 bg-warm-50 rounded-xl p-3 text-center"
             >
-              <div className="text-2xl">{stat.value}</div>
+              <div className="text-2xl"><OpenMoji e={stat.icon} /> {stat.value}</div>
               <div className="text-xs text-warm-400 mt-1">
                 {stat.label}
               </div>
@@ -139,7 +140,7 @@ export default function KidsHomePage() {
 
       <div className="bg-white rounded-card shadow-soft p-5 space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="font-kids text-xl text-warm-700">📋 今天的任务</h2>
+          <h2 className="font-kids text-xl text-warm-700"><OpenMoji e="📋" /> 今天的任务</h2>
           <Link href="/kids/tasks" className="text-xs text-candy-blue hover:underline">
             查看全部 →
           </Link>
@@ -160,14 +161,14 @@ export default function KidsHomePage() {
                 >
                   <div className="flex items-center gap-3">
                     <span className="text-xl">
-                      {isDone ? "✅" : task.icon || "🎈"}
+                      <OpenMoji e={isDone ? "✅" : task.icon || "🎈"} />
                     </span>
                     <span className={isDone ? "text-warm-400 line-through text-sm" : "text-warm-700 text-sm"}>
                       {task.name}
                     </span>
                   </div>
                   <span className={`font-semibold text-sm ${isDone ? "text-candy-green" : "text-candy-orange"}`}>
-                    +{task.points}⭐
+                    +{task.points}<OpenMoji e="⭐" />
                   </span>
                 </div>
               )
@@ -193,22 +194,22 @@ export default function KidsHomePage() {
 
       <div className="grid grid-cols-2 gap-3">
         <Link href="/kids/games" className="bg-gradient-to-br from-pink-100 to-purple-100 rounded-card shadow-soft p-4 hover:scale-[1.02] transition-transform col-span-2">
-          <div className="text-3xl mb-2">🎮</div>
+          <div className="text-3xl mb-2"><OpenMoji e="🎮" /></div>
           <h3 className="font-kids text-base text-warm-700">游戏乐园</h3>
           <p className="text-xs text-warm-400 mt-1">答题赚星星，抽盲盒换新装！</p>
         </Link>
         <Link href="/kids/shop" className="bg-white rounded-card shadow-soft p-4 hover:scale-[1.02] transition-transform">
-          <div className="text-3xl mb-2">🛒</div>
+          <div className="text-3xl mb-2"><OpenMoji e="🛒" /></div>
           <h3 className="font-kids text-base text-warm-700">积分商城</h3>
           <p className="text-xs text-warm-400 mt-1">兑换喜欢的奖励</p>
         </Link>
         <Link href="/kids/achievements" className="bg-white rounded-card shadow-soft p-4 hover:scale-[1.02] transition-transform">
-          <div className="text-3xl mb-2">🏆</div>
+          <div className="text-3xl mb-2"><OpenMoji e="🏆" /></div>
           <h3 className="font-kids text-base text-warm-700">我的成就</h3>
           <p className="text-xs text-warm-400 mt-1">收集闪亮徽章</p>
         </Link>
         <Link href="/kids/pet" className="bg-white rounded-card shadow-soft p-4 hover:scale-[1.02] transition-transform">
-          <div className="text-3xl mb-2">🐱</div>
+          <div className="text-3xl mb-2"><OpenMoji e="🐱" /></div>
           <h3 className="font-kids text-base text-warm-700">虚拟宠物</h3>
           <p className="text-xs text-warm-400 mt-1">照顾你的小伙伴</p>
         </Link>

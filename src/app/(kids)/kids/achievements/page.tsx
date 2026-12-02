@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react"
 import { cn } from "@/lib/utils"
 import { PageTransition } from "@/components/ui/PageTransition"
 import { CardSkeleton } from "@/components/ui/Skeleton"
+import { OpenMoji } from "@/components/ui/OpenMoji"
 
 type AchievementData = {
   id: string
@@ -65,7 +66,7 @@ export default function KidsAchievementsPage() {
 
   return (
     <PageTransition className="p-5 space-y-5">
-      <h1 className="font-kids text-3xl text-candy-purple pt-4">🏆 我的成就</h1>
+      <h1 className="font-kids text-3xl text-candy-purple pt-4"><OpenMoji e="🏆" /> 我的成就</h1>
 
       <div className="bg-white rounded-card shadow-soft p-5">
         <div className="flex items-center gap-4">
@@ -79,7 +80,7 @@ export default function KidsAchievementsPage() {
               setTimeout(() => setConfetti(false), 1000)
             }}
           >
-            🏆
+            <OpenMoji e="🏆" />
           </div>
           <div>
             <p className="text-sm text-warm-400">徽章收集</p>
@@ -125,7 +126,7 @@ export default function KidsAchievementsPage() {
           {unlocked.length > 0 && (
             <div>
               <h2 className="font-kids text-lg text-candy-green mb-3">
-                ✅ 已解锁 ({unlocked.length})
+                <OpenMoji e="✅" /> 已解锁 ({unlocked.length})
               </h2>
               <div className="grid grid-cols-3 gap-3">
                 {unlocked.map((ach) => (
@@ -133,9 +134,9 @@ export default function KidsAchievementsPage() {
                     key={ach.id}
                     className="bg-white rounded-card shadow-soft p-3 text-center space-y-1 hover:scale-105 transition-transform"
                   >
-                    <div className="text-3xl">{ach.icon}</div>
+                    <div className="text-3xl"><OpenMoji e={ach.icon} /></div>
                     <p className="text-xs font-semibold text-warm-700">{ach.name}</p>
-                    <p className="text-xs text-candy-orange">+{ach.bonusPoints}⭐</p>
+                    <p className="text-xs text-candy-orange">+{ach.bonusPoints}<OpenMoji e="⭐" /></p>
                   </div>
                 ))}
               </div>
@@ -145,7 +146,7 @@ export default function KidsAchievementsPage() {
           {locked.length > 0 && (
             <div>
               <h2 className="font-kids text-lg text-warm-400 mb-3">
-                🔒 未解锁 ({locked.length})
+                <OpenMoji e="🔒" /> 未解锁 ({locked.length})
               </h2>
               <div className="grid grid-cols-3 gap-3">
                 {locked.map((ach) => (
@@ -153,12 +154,12 @@ export default function KidsAchievementsPage() {
                     key={ach.id}
                     className="bg-warm-50 rounded-card p-3 text-center space-y-1 opacity-50"
                   >
-                    <div className="text-2xl grayscale">{ach.isHidden ? "❓" : ach.icon}</div>
+                    <div className="text-2xl grayscale"><OpenMoji e={ach.isHidden ? "❓" : ach.icon} /></div>
                     <p className="text-xs text-warm-400">
                       {ach.isHidden ? "???" : ach.name}
                     </p>
                     {!ach.isHidden && (
-                      <p className="text-xs text-warm-300">+{ach.bonusPoints}⭐</p>
+                      <p className="text-xs text-warm-300">+{ach.bonusPoints}<OpenMoji e="⭐" /></p>
                     )}
                   </div>
                 ))}
@@ -168,7 +169,7 @@ export default function KidsAchievementsPage() {
 
           {filtered.length === 0 && (
             <div className="text-center py-12 text-warm-400">
-              <p className="text-4xl mb-2">🏆</p>
+              <p className="text-4xl mb-2"><OpenMoji e="🏆" /></p>
               <p>该分类暂无成就</p>
             </div>
           )}

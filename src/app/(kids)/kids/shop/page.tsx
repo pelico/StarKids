@@ -6,6 +6,7 @@ import { redeemReward } from "@/lib/actions/shop"
 import { cn } from "@/lib/utils"
 import { useToast } from "@/components/ui/ToastProvider"
 import { PageTransition } from "@/components/ui/PageTransition"
+import { OpenMoji } from "@/components/ui/OpenMoji"
 import { GridSkeleton } from "@/components/ui/Skeleton"
 
 type RewardData = {
@@ -81,7 +82,7 @@ export default function KidsShopPage() {
 
   return (
     <PageTransition className="p-5 space-y-5">
-      <h1 className="font-kids text-3xl text-candy-purple pt-4">🛒 积分商城</h1>
+      <h1 className="font-kids text-3xl text-candy-purple pt-4"><OpenMoji e="🛒" /> 积分商城</h1>
 
       <div className="bg-white rounded-card shadow-soft p-5 space-y-4">
         <div className="flex items-center gap-4">
@@ -105,15 +106,15 @@ export default function KidsShopPage() {
             </svg>
           </div>
           <div className="flex-1">
-            <p className="text-sm text-warm-400">💰 我的积分</p>
+            <p className="text-sm text-warm-400"><OpenMoji e="💰" /> 我的积分</p>
             <p className={cn(
               "font-kids text-4xl text-brand-500 transition-all",
               animateJar && "scale-110"
             )}>
-              {balance} ⭐
+              {balance} <OpenMoji e="⭐" />
             </p>
             <p className="text-xs text-warm-400 mt-0.5">
-              累计获得 {totalEarned}⭐
+              累计获得 {totalEarned}<OpenMoji e="⭐" />
             </p>
           </div>
         </div>
@@ -121,7 +122,7 @@ export default function KidsShopPage() {
 
       {rewards.filter((r) => r.isFeatured).length > 0 && (
         <div>
-          <h2 className="font-kids text-lg text-warm-700 mb-3">⭐ 推荐商品</h2>
+          <h2 className="font-kids text-lg text-warm-700 mb-3"><OpenMoji e="⭐" /> 推荐商品</h2>
           <div className="flex gap-3 overflow-x-auto pb-2">
             {rewards.filter((r) => r.isFeatured).map((reward) => (
               <RewardCard
@@ -143,12 +144,12 @@ export default function KidsShopPage() {
       )}
 
       <div>
-        <h2 className="font-kids text-lg text-warm-700 mb-3">🏪 全部商品</h2>
+        <h2 className="font-kids text-lg text-warm-700 mb-3"><OpenMoji e="🏪" /> 全部商品</h2>
         {loading ? (
         <GridSkeleton count={4} />
       ) : rewards.length === 0 ? (
           <div className="text-center py-12 text-warm-400">
-            <p className="text-4xl mb-2">🛒</p>
+            <p className="text-4xl mb-2"><OpenMoji e="🛒" /></p>
             <p>商城还没上架商品，让爸爸妈妈来添加吧！</p>
           </div>
         ) : (
@@ -174,7 +175,7 @@ export default function KidsShopPage() {
       {showMessageInput && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={() => setShowMessageInput(null)}>
           <div className="bg-white rounded-2xl p-5 w-full max-w-lg space-y-4 mx-4" onClick={(e) => e.stopPropagation()}>
-            <h3 className="font-kids text-lg text-warm-700">✍️ 给爸爸妈妈留言</h3>
+            <h3 className="font-kids text-lg text-warm-700"><OpenMoji e="✍️" /> 给爸爸妈妈留言</h3>
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
@@ -188,7 +189,7 @@ export default function KidsShopPage() {
                 }}
                 className="flex-1 h-12 bg-candy-blue text-white font-kids rounded-btn font-bold hover:brightness-110"
               >
-                🚀 确认兑换
+                <OpenMoji e="🚀" /> 确认兑换
               </button>
               <button
                 onClick={() => setShowMessageInput(null)}
@@ -231,13 +232,13 @@ function RewardCard({
     )}>
       <div className="text-center">
         <div className="text-3xl mb-2">
-          {CATEGORY_ICONS[reward.category] || "🎁"}
+          <OpenMoji e={CATEGORY_ICONS[reward.category] || "🎁"} />
         </div>
         <h3 className="font-semibold text-sm text-warm-800">{reward.name}</h3>
       </div>
 
       <div className="text-center">
-        <p className="font-kids text-lg text-candy-orange">{reward.points} ⭐</p>
+        <p className="font-kids text-lg text-candy-orange">{reward.points} <OpenMoji e="⭐" /></p>
         {reward.stock > 0 && (
           <p className="text-xs text-warm-400 mt-0.5">
             剩余 {reward.remainingStock}/{reward.stock}
@@ -264,7 +265,7 @@ function RewardCard({
           ? "已售罄"
           : canAfford
           ? `兑换`
-          : `还差 ${reward.points - balance}⭐`
+          : `还差 ${reward.points - balance}`
         }
       </button>
     </div>

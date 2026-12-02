@@ -345,6 +345,17 @@ DATABASE_URL="postgresql://starkids:starkids@db:5432/starkids"
 
 ---
 
+## 🎨 图标资源 / Icons
+
+本项目界面图标使用 [OpenMoji](https://openmoji.org) 精修 SVG 替代系统 emoji，存放于 `public/icons/openmoji/`。
+
+- 来源：OpenMoji Project (hfg-gmuend/openmoji)
+- 许可：**CC BY-SA 4.0**（允许商用与再分发）
+- 映射表：`src/lib/openmoji-map.json`（emoji → 文件名）；渲染组件：`src/components/ui/OpenMoji.tsx`
+- 依许可要求在此注明来源并采用相同许可方式共享
+
+---
+
 ## 📄 许可证 / License
 
 [AGPL-3.0](LICENSE)

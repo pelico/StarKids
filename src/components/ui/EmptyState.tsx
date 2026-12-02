@@ -1,6 +1,7 @@
 "use client"
 
 import { type ReactNode } from "react"
+import { OpenMoji } from "./OpenMoji"
 
 type EmptyStateProps = {
   icon?: string
@@ -12,7 +13,7 @@ type EmptyStateProps = {
 export function EmptyState({ icon = "📭", title, description, action }: EmptyStateProps) {
   return (
     <div className="text-center py-12 space-y-3">
-      <div className="text-5xl animate-bounce">{icon}</div>
+      <div className="text-5xl animate-bounce"><OpenMoji e={icon} /></div>
       <p className="text-warm-600 font-semibold">{title}</p>
       {description && <p className="text-sm text-warm-400">{description}</p>}
       {action && <div className="pt-3">{action}</div>}
@@ -29,7 +30,7 @@ export function ErrorState({
 }) {
   return (
     <div className="text-center py-12 space-y-3">
-      <div className="text-5xl">😵</div>
+      <div className="text-5xl"><OpenMoji e="😵" /></div>
       <p className="text-warm-600 font-semibold">出错了</p>
       <p className="text-sm text-warm-400">{message}</p>
       {onRetry && (

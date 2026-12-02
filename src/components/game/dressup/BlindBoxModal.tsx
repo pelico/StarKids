@@ -6,6 +6,7 @@
  */
 
 import { useState } from "react"
+import { OpenMoji } from "@/components/ui/OpenMoji"
 import { ItemThumb } from "./WardrobePanel"
 import type { BlindBoxResult } from "@/lib/game/types"
 
@@ -51,7 +52,7 @@ export function BlindBoxModal({
             className="text-9xl animate-bounce active:scale-90"
             aria-label="点击开盒"
           >
-            🎁
+            <OpenMoji e="🎁" />
           </button>
         ) : (
           // 已开: 结果卡片
@@ -59,7 +60,7 @@ export function BlindBoxModal({
             {result.ok && result.item ? (
               <>
                 <div className="text-sm font-bold" style={{ color: style?.ring }}>
-                  ✨ {style?.label} ✨
+                  <OpenMoji e="✨" /> {style?.label} <OpenMoji e="✨" />
                 </div>
                 <div className="w-24 h-28 mx-auto my-3">
                   <ItemThumb svgData={result.item.svgData} />
@@ -75,7 +76,7 @@ export function BlindBoxModal({
               </>
             ) : (
               <>
-                <div className="text-6xl">{result.ok ? "🎊" : "🥺"}</div>
+                <div className="text-6xl"><OpenMoji e={result.ok ? "🎊" : "🥺"} /></div>
                 <div className="font-kids text-lg text-gray-700 mt-3">{result.message}</div>
                 <button
                   onClick={onClose}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { PageTransition } from "@/components/ui/PageTransition"
+import { OpenMoji } from "@/components/ui/OpenMoji"
 import { getGameLobby } from "@/lib/actions/games"
 import type { LobbyGame } from "@/lib/game/types"
 
@@ -32,7 +33,7 @@ export default function GameLobbyPage() {
   if (loading) {
     return (
       <PageTransition className="p-5">
-        <h1 className="font-kids text-3xl text-candy-purple pt-4">🎮 游戏乐园</h1>
+        <h1 className="font-kids text-3xl text-candy-purple pt-4"><OpenMoji e="🎮" /> 游戏乐园</h1>
         <div className="mt-6 grid grid-cols-2 gap-4">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="h-40 rounded-3xl bg-white/60 animate-pulse" />
@@ -44,12 +45,12 @@ export default function GameLobbyPage() {
 
   return (
     <PageTransition className="p-5 pb-24">
-      <h1 className="font-kids text-3xl text-candy-purple pt-4">🎮 游戏乐园</h1>
+      <h1 className="font-kids text-3xl text-candy-purple pt-4"><OpenMoji e="🎮" /> 游戏乐园</h1>
       <p className="text-sm text-gray-500 mt-1">答题赚星星，星星抽盲盒！</p>
 
       {games.length === 0 ? (
         <div className="mt-10 text-center text-gray-400">
-          <div className="text-6xl">🎈</div>
+          <div className="text-6xl"><OpenMoji e="🎈" /></div>
           <p className="mt-4">还没有游戏，敬请期待～</p>
         </div>
       ) : (
@@ -67,12 +68,12 @@ export default function GameLobbyPage() {
                   推荐
                 </span>
               )}
-              <div className="text-5xl">{game.icon || "🎮"}</div>
+              <div className="text-5xl"><OpenMoji e={game.icon || "🎮"} /></div>
               <div className="font-kids text-lg text-gray-700 mt-3">{game.name}</div>
               <div className="flex gap-1 mt-2 flex-wrap justify-center">
                 {game.input.map((mode) => (
                   <span key={mode} className="text-[10px] bg-purple-50 text-purple-500 px-1.5 py-0.5 rounded-full">
-                    {INPUT_BADGE[mode]?.icon} {INPUT_BADGE[mode]?.label}
+                    {INPUT_BADGE[mode]?.icon && <OpenMoji e={INPUT_BADGE[mode].icon} />} {INPUT_BADGE[mode]?.label}
                   </span>
                 ))}
               </div>

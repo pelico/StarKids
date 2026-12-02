@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
+import { OpenMoji } from "@/components/ui/OpenMoji"
 
 const navItems = [
   { href: "/kids", label: "首页", icon: "🏠" },
@@ -31,7 +32,7 @@ export function KidsBottomNav() {
                   : "text-warm-400 hover:text-warm-600"
               )}
             >
-              <span className="text-2xl">{item.icon}</span>
+              <span className="text-2xl"><OpenMoji e={item.icon} /></span>
               <span className={cn(
                 "text-xs font-semibold",
                 isActive && "font-kids"

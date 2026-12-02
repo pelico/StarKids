@@ -6,6 +6,7 @@ import { completeTask } from "@/lib/actions/tasks"
 import { cn } from "@/lib/utils"
 import { CATEGORY_LABELS } from "@/lib/constants"
 import { useToast } from "@/components/ui/ToastProvider"
+import { OpenMoji } from "@/components/ui/OpenMoji"
 import { PageTransition } from "@/components/ui/PageTransition"
 import { ListSkeleton } from "@/components/ui/Skeleton"
 
@@ -71,7 +72,7 @@ export default function KidsTasksPage() {
 
   return (
     <PageTransition className="p-5 space-y-5">
-      <h1 className="font-kids text-3xl text-candy-purple pt-4">📋 今日任务</h1>
+      <h1 className="font-kids text-3xl text-candy-purple pt-4"><OpenMoji e="📋" /> 今日任务</h1>
 
       <div className="bg-white rounded-card shadow-soft p-4">
         <div className="flex justify-between text-sm mb-2">
@@ -92,7 +93,7 @@ export default function KidsTasksPage() {
         <ListSkeleton count={4} />
       ) : tasks.length === 0 ? (
         <div className="text-center py-12 text-warm-400">
-          <p className="text-5xl mb-3">📋</p>
+          <p className="text-5xl mb-3"><OpenMoji e="📋" /></p>
           <p className="text-lg">还没有任务哦～</p>
           <p className="text-sm mt-1">让爸爸妈妈给你分配任务吧！</p>
         </div>
@@ -112,7 +113,7 @@ export default function KidsTasksPage() {
                 )}
               >
                 <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-warm-50">
-                  {task.icon || "📌"}
+                  <OpenMoji e={task.icon || "📌"} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className={cn(
@@ -126,7 +127,7 @@ export default function KidsTasksPage() {
                   )}
                   <div className="flex items-center gap-2 mt-1">
                     <span className="text-xs text-candy-orange font-semibold">
-                      +{task.points}⭐
+                      +{task.points}<OpenMoji e="⭐" />
                     </span>
                     <span className="text-xs px-1.5 py-0.5 rounded bg-warm-100 text-warm-500">
                       {CATEGORY_LABELS[task.category] || task.category}
@@ -147,7 +148,7 @@ export default function KidsTasksPage() {
                     completing === task.id && "animate-pulse"
                   )}
                 >
-                  {completing === task.id ? "⏳" : isDone ? "✅" : "✓"}
+                  {completing === task.id ? <OpenMoji e="⏳" /> : isDone ? <OpenMoji e="✅" /> : "✓"}
                 </button>
               </div>
             )

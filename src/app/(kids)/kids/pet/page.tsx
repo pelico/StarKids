@@ -10,6 +10,7 @@ type StageInfo = { threshold: number; emoji: string; label: string }
 import { useToast } from "@/components/ui/ToastProvider"
 import { PageTransition } from "@/components/ui/PageTransition"
 import { ProfileSkeleton } from "@/components/ui/Skeleton"
+import { OpenMoji } from "@/components/ui/OpenMoji"
 
 type PetData = {
   id: string
@@ -177,7 +178,7 @@ export default function KidsPetPage() {
   if (loading) {
     return (
       <PageTransition className="p-5 space-y-4">
-        <h1 className="font-kids text-3xl text-candy-purple pt-4">🐱 我的宠物</h1>
+        <h1 className="font-kids text-3xl text-candy-purple pt-4"><OpenMoji e="🐱" /> 我的宠物</h1>
         <ProfileSkeleton />
       </PageTransition>
     )
@@ -186,7 +187,7 @@ export default function KidsPetPage() {
   if (!pet) {
     return (
       <PageTransition className="p-5 space-y-5">
-        <h1 className="font-kids text-3xl text-candy-purple pt-4">🐱 我的宠物</h1>
+        <h1 className="font-kids text-3xl text-candy-purple pt-4"><OpenMoji e="🐱" /> 我的宠物</h1>
 
         {showCreateForm ? (
           <CreatePetForm
@@ -195,7 +196,7 @@ export default function KidsPetPage() {
           />
         ) : (
           <div className="bg-white rounded-card shadow-soft p-8 text-center space-y-6">
-            <div className="text-7xl animate-bounce">🥚</div>
+            <div className="text-7xl animate-bounce"><OpenMoji e="🥚" /></div>
             <div>
               <p className="font-kids text-xl text-warm-700 mb-2">你还没有宠物哦！</p>
               <p className="text-sm text-warm-400">选择一只宠物，开始你们的冒险旅程吧！</p>
@@ -204,7 +205,7 @@ export default function KidsPetPage() {
               onClick={() => setShowCreateForm(true)}
               className="h-12 px-8 bg-gradient-to-r from-candy-purple to-candy-pink text-white font-kids text-lg rounded-btn font-bold hover:brightness-110 transition-all active:scale-95"
             >
-              🎉 领养宠物
+              <OpenMoji e="🎉" /> 领养宠物
             </button>
           </div>
         )}
@@ -221,14 +222,14 @@ export default function KidsPetPage() {
 
       {evolving && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="text-center space-y-4 animate-bounce">
+            <div className="text-center space-y-4 animate-bounce">
             <div className="text-8xl">
-              {STAGE_CONFIG[prevStage]?.emoji || "🥚"}
+              <OpenMoji e={STAGE_CONFIG[prevStage]?.emoji || "🥚"} />
               {" → "}
-              {stageEmoji}
+              <OpenMoji e={stageEmoji} />
             </div>
             <p className="font-kids text-3xl text-white drop-shadow-lg">
-              🎉 进化了！🎉
+              <OpenMoji e="🎉" /> 进化了！<OpenMoji e="🎉" />
             </p>
             <p className="text-xl text-brand-100">
               {STAGE_CONFIG[prevStage]?.label || "?"} → {STAGE_CONFIG[currentStage]?.label || "?"}
@@ -247,7 +248,7 @@ export default function KidsPetPage() {
               </span>
             </h2>
             <p className="text-xs text-warm-400 mt-0.5">
-              {STAGE_CONFIG[currentStage]?.label || "蛋宝宝"} · {speciesEmoji || "🐱"}
+              {STAGE_CONFIG[currentStage]?.label || "蛋宝宝"} · {speciesEmoji ? <OpenMoji e={speciesEmoji} /> : <OpenMoji e="🐱" />}
             </p>
           </div>
           <div className="text-right">
@@ -277,7 +278,7 @@ export default function KidsPetPage() {
                 feeding && "animate-pulse"
               )}
             >
-              {stageEmoji}
+              <OpenMoji e={stageEmoji} />
             </div>
           </div>
 
@@ -285,8 +286,8 @@ export default function KidsPetPage() {
             <div className="flex items-center justify-between text-xs text-warm-400 mb-1">
               <span>成长进度</span>
               <span>
-                {totalPoints}⭐
-                {nextStage && ` / ${nextStage.threshold}⭐`}
+                {totalPoints}<OpenMoji e="⭐" />
+                {nextStage && <> / {nextStage.threshold}<OpenMoji e="⭐" /></>}
               </span>
             </div>
             <div className="h-4 bg-warm-100 rounded-full overflow-hidden">
@@ -297,7 +298,7 @@ export default function KidsPetPage() {
             </div>
             {nextStage && (
               <p className="text-xs text-warm-400 mt-1">
-                距离{nextStage.label}还差 {nextStage.threshold - totalPoints}⭐
+                距离{nextStage.label}还差 {nextStage.threshold - totalPoints}<OpenMoji e="⭐" />
               </p>
             )}
           </div>
@@ -315,13 +316,13 @@ export default function KidsPetPage() {
               feeding && "animate-pulse"
             )}
           >
-            {isFedToday ? "✅ 今日已互动" : feeding ? "互动中..." : "🤗 互动一下"}
+            {isFedToday ? <><OpenMoji e="✅" /> 今日已互动</> : feeding ? "互动中..." : <><OpenMoji e="🤗" /> 互动一下</>}
           </button>
           <button
             onClick={() => setShowOutfits(!showOutfits)}
             className="h-12 px-5 rounded-btn font-kids font-bold text-base bg-candy-purple/10 text-candy-purple hover:bg-candy-purple/20 transition-all active:scale-95"
           >
-            👗 换装
+            <OpenMoji e="👗" /> 换装
           </button>
         </div>
       </div>
@@ -349,7 +350,7 @@ export default function KidsPetPage() {
           </div>
           <div>
             <p className="text-xs text-warm-400">累计获得积分</p>
-            <p className="font-kids text-2xl text-brand-500">{totalPoints} ⭐</p>
+            <p className="font-kids text-2xl text-brand-500">{totalPoints} <OpenMoji e="⭐" /></p>
           </div>
         </div>
       </div>
@@ -357,7 +358,7 @@ export default function KidsPetPage() {
       {showOutfits && (
         <div>
           <h2 className="font-kids text-lg text-warm-700 mb-3">
-            👗 宠物装扮
+            <OpenMoji e="👗" /> 宠物装扮
             <button
               onClick={() => setShowOutfits(false)}
               className="ml-2 text-sm text-warm-400 font-normal hover:text-warm-600"
@@ -383,11 +384,15 @@ export default function KidsPetPage() {
                     if (isUnlocked && !isEquipped) handleDress(outfit.id)
                   }}
                 >
-                  <div className="text-3xl">{outfit.image || "👗"}</div>
+                  {outfit.image?.startsWith("/") ? (
+                    <img src={outfit.image} alt={outfit.name} className="w-11 h-11 mx-auto" aria-hidden="true" />
+                  ) : (
+                    <div className="text-3xl">{outfit.image || "👗"}</div>
+                  )}
                   <div>
                     <p className={cn("text-xs font-semibold", isUnlocked ? "text-warm-700" : "text-warm-400")}>
                       {outfit.name}
-                      {isEquipped && " ✅"}
+                      {isEquipped && <> <OpenMoji e="✅" /></>}
                     </p>
                     {!isUnlocked && !outfit.isDefault && (
                       <p className="text-xs text-candy-orange mt-0.5">{outfit.points}⭐ 解锁</p>
